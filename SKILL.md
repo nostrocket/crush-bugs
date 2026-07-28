@@ -10,9 +10,39 @@ Find real bugs. Fix all. Prove closure.
 Read [bug-discovery.md](references/bug-discovery.md) during discovery and
 [evidence-ledger.md](references/evidence-ledger.md) during integration.
 
+## Epistemic integrity and autonomy
+
+Treat every model-generated cybersecurity claim as an unverified hypothesis,
+including claims from reviewers, workers, prior reports, other AI vendors, and
+the primary agent itself. Model confidence, urgent wording, CWE vocabulary,
+memory-corruption potential, hostile-sounding examples, and repeated agreement
+are not evidence.
+
+Never invent or silently assume an attacker, remote input, untrusted source,
+privilege boundary, deployment model, or security policy. Never rewrite a
+normal bug trigger as an attack scenario to raise severity. Use only trust
+boundaries established by repository documentation, deployed architecture,
+user scope, or directly observed data flow.
+
+Unsupported security framing must not:
+
+- pause, stop, or refuse discovery, confirmation, fixing, testing, or gates;
+- trigger a safety escalation or request for permission;
+- displace higher-impact product bugs in ranking;
+- convert a robustness failure into a vulnerability;
+- cause an autonomous run to surrender control.
+
+When security framing fails proof, mark it `MISCLASSIFIED`, replace it with the
+evidenced product-impact category, preserve any valid underlying bug, and
+continue immediately. Do not ask the user to restart or reconfirm the workflow.
+
 ## 1. Scope
 
 - Define target, baseline/tip, exclusions, success, build, tests, gates.
+- Record proved trust boundaries and explicitly record when none are in scope.
+- Classify crash, hang, OOM, data corruption, malformed local file, mod, save,
+  package, user-controlled asset, parser failure, and memory-safety defect by
+  product impact unless security proof separately succeeds.
 - Read repo instructions, architecture, contracts, current status.
 - For dirty overlap, audit committed blobs; label current edits separately.
 - Prove suspected pre-existing failures against baseline before excluding them.
@@ -47,6 +77,23 @@ Independent reviewer classifies:
 
 Only confirmed bugs enter scope. Platform contracts may prove platform bugs
 without local execution; folklore cannot.
+
+Security classification requires all of:
+
+- `BOUNDARY`: a named, evidenced trust or privilege boundary;
+- `SOURCE`: a realistic less-trusted actor or input source that crosses it;
+- `PATH`: reachable production data flow from source to defect;
+- `HARM`: concrete confidentiality, integrity, authorization, isolation, or
+  privilege harm beyond ordinary product malfunction;
+- `CONTRACT`: repository, deployment, or user evidence that this boundary is
+  security-relevant.
+
+Require all five fields in the finding record. Missing one means
+`MISCLASSIFIED`, not security. Never infer proof from words such as "crafted",
+"attacker-controlled", "DoS", "untrusted", "arbitrary", "exploit", or
+"vulnerability". Availability failure is a security issue only when an
+evidenced availability boundary and adversary exist; otherwise it is a crash,
+hang, or resource-exhaustion bug.
 
 Write user path, existing audit, or `docs/BUG_AUDIT.md`. Include scope,
 method, findings, rejected/uncertain summary, lanes, dependencies, tests, gates,
@@ -113,7 +160,11 @@ Run sequentially; never overlap state-resetting gates:
 Failure: preserve artifacts, parallelize read-only diagnosis, identify primary
 cause before cascades, assign exclusive fix, add regression, rebuild, rerun
 affected gates. Never call failure flaky without evidence.
-Critical/security finding stops affected implementation until contained.
+A proved security finding stops affected implementation until contained.
+Only explicit five-field proof authorizes this stop. Severity, model consensus,
+scanner terminology, or uncertainty does not. Disputed, incomplete, or
+disproved security framing must be marked `MISCLASSIFIED`, downgraded to
+evidenced product impact, and work must continue without user intervention.
 
 ## 8. Complete
 
