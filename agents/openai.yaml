@@ -1,0 +1,4 @@
+interface:
+  display_name: "Crush Bugs"
+  short_description: "Find and fix bugs with parallel evidence gates"
+  default_prompt: "Use $crush-bugs to find, confirm, and resolve bugs in this change set with safe parallel lanes and full verification."
